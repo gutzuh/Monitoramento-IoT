@@ -1,0 +1,8 @@
+user iot-consumer
+ topic read telemetry/+
+
+user iot-simulator
+ topic write telemetry/motor-demo-01
+
+user iot-health
+ topic write healthcheck

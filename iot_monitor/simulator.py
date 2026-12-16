@@ -7,11 +7,13 @@ from datetime import datetime, timezone
 
 import paho.mqtt.client as mqtt
 
-from iot_monitor.config import DEVICE_ID, MQTT_HOST, MQTT_PORT
+from iot_monitor.config import DEVICE_ID, MQTT_HOST, MQTT_PASSWORD, MQTT_PORT, MQTT_USERNAME
 
 
 def main() -> None:
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="iot-demo-simulator")
+    if MQTT_USERNAME:
+        client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
     while True:
         try:
             client.connect(MQTT_HOST, MQTT_PORT, keepalive=30)

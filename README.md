@@ -50,7 +50,7 @@ GET  /api/alerts?status=open|acknowledged|all
 POST /api/alerts/{alert_id}/acknowledge
 ```
 
-O consumidor valida o schema/versionamento, unidade por faixa, timezone e tamanho do payload com Pydantic; mensagens inválidas e sequências duplicadas são ignoradas sem derrubar o processo. Alertas repetidos do mesmo limite permanecem agrupados enquanto o alerta estiver aberto.
+O consumidor valida o schema/versionamento, unidade por faixa, timezone e tamanho do payload com Pydantic; mensagens inválidas e sequências duplicadas são ignoradas sem derrubar o processo. Alertas repetidos do mesmo limite permanecem agrupados enquanto o alerta estiver aberto. O broker exige usuário e senha, e ACLs separam a leitura do consumidor, a publicação do simulador e o healthcheck.
 
 ```text
 Simulador/ESP32 -> MQTT broker -> consumidor -> PostgreSQL
@@ -109,8 +109,8 @@ GET  /health
 
 ## Segurança e limites
 
-- O Compose usa broker anônimo apenas para a demo local e limita a porta MQTT ao loopback. Não mapeie o broker para uma interface pública.
-- Para qualquer ambiente compartilhado, configurar credenciais por dispositivo, ACLs MQTT e TLS; isso ainda não está implementado.
+- O Compose limita a porta MQTT ao loopback e usa credenciais locais demonstrativas definidas no Compose. Configure senhas fortes por `.env` antes de qualquer ambiente compartilhado e nunca publique o broker diretamente.
+- ACLs limitam `iot-simulator` a publicar em `telemetry/motor-demo-01` e `iot-consumer` a ler `telemetry/+`. TLS por dispositivo ainda não está implementado; não use fora do loopback confiável.
 - Validar timestamp e sequência; considerar mensagens repetidas e fora de ordem.
 - As leituras e alarmes são demonstrativos e informativos. O sistema não envia comandos, não substitui PLC, intertravamentos, alarmes certificados nem procedimentos de segurança industrial.
 - Usar apenas telemetria simulada ou bancada controlada; não conectar equipamento real sem autorização e análise de risco.
@@ -125,12 +125,12 @@ GET  /health
 
 ## Status
 
-MVP demonstrativo implementado com simulador, broker local, consumidor, PostgreSQL, API de consulta, alertas e painel. Hardware, autenticação MQTT, migrations versionadas, testes de integração e retenção configurável continuam pendentes.
+MVP demonstrativo implementado com simulador, broker local autenticado com ACLs, consumidor, PostgreSQL, API de consulta, alertas e painel. Hardware, TLS, migrations versionadas, testes de integração e retenção configurável continuam pendentes.
 
 ## Próximos passos detalhados
 
 ### Curto prazo
-1. Configurar autenticação por dispositivo no Mosquitto, ACL por tópico e TLS.
+1. Migrar o broker local para TLS e provisionamento seguro de credenciais por dispositivo.
 2. Executar migrations versionadas em vez de confiar em criação dinâmica das tabelas.
 3. Tornar sensores e limites configuráveis por equipamento, com unidade e faixa validadas.
 4. Adicionar testes de integração do simulador, broker, consumidor e banco.

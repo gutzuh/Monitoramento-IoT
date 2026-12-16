@@ -17,12 +17,30 @@ services:
 
   mqtt:
     image: eclipse-mosquitto:2
+    environment:
+      MQTT_CONSUMER_PASSWORD: ${MQTT_CONSUMER_PASSWORD:-local-consumer-demo-password}
+      MQTT_SIMULATOR_PASSWORD: ${MQTT_SIMULATOR_PASSWORD:-local-simulator-demo-password}
+      MQTT_HEALTH_PASSWORD: ${MQTT_HEALTH_PASSWORD:-local-health-demo-password}
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        rm -f /mosquitto/data/passwords &&
+        mosquitto_passwd -b -c /mosquitto/data/passwords iot-consumer "$$MQTT_CONSUMER_PASSWORD" &&
+        mosquitto_passwd -b /mosquitto/data/passwords iot-simulator "$$MQTT_SIMULATOR_PASSWORD" &&
+        mosquitto_passwd -b /mosquitto/data/passwords iot-health "$$MQTT_HEALTH_PASSWORD" &&
+        chmod 600 /mosquitto/data/passwords &&
+        cp /mosquitto/config/acl /mosquitto/data/acl &&
+        chown mosquitto:mosquitto /mosquitto/data/acl &&
+        chmod 0700 /mosquitto/data/acl &&
+        exec /docker-entrypoint.sh mosquitto -c /mosquitto/config/mosquitto.conf
     ports:
       - "127.0.0.1:1883:1883"
     volumes:
-      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto:/mosquitto/config:ro
+      - mosquitto_data:/mosquitto/data
     healthcheck:
-      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -t '$$SYS/broker/version' -C 1 -W 2 >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -u iot-health -P \"$$MQTT_HEALTH_PASSWORD\" -t healthcheck -n"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -46,6 +64,8 @@ services:
       DATABASE_URL: postgresql://iot:iot_local@db:5432/iot
       MQTT_HOST: mqtt
       MQTT_PORT: 1883
+      MQTT_USERNAME: iot-consumer
+      MQTT_PASSWORD: ${MQTT_CONSUMER_PASSWORD:-local-consumer-demo-password}
       DEVICE_ID: motor-demo-01
     depends_on:
       db:
@@ -59,6 +79,8 @@ services:
     environment:
       MQTT_HOST: mqtt
       MQTT_PORT: 1883
+      MQTT_USERNAME: iot-simulator
+      MQTT_PASSWORD: ${MQTT_SIMULATOR_PASSWORD:-local-simulator-demo-password}
       DEVICE_ID: motor-demo-01
     depends_on:
       mqtt:
@@ -74,3 +96,4 @@ services:
 
 volumes:
   iot_data:
+  mosquitto_data:

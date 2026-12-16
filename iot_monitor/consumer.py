@@ -5,7 +5,7 @@ import time
 import paho.mqtt.client as mqtt
 from pydantic import ValidationError
 
-from iot_monitor.config import DEVICE_ID, MQTT_HOST, MQTT_PORT
+from iot_monitor.config import DEVICE_ID, MQTT_HOST, MQTT_PASSWORD, MQTT_PORT, MQTT_USERNAME
 from iot_monitor.database import init_database, save_telemetry
 from iot_monitor.schemas import TelemetryMessage
 
@@ -18,6 +18,8 @@ def main() -> None:
         try:
             init_database()
             client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="iot-consumer")
+            if MQTT_USERNAME:
+                client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
 
             def on_connect(client, _userdata, _flags, reason_code, _properties):
                 if reason_code == 0:
