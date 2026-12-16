@@ -126,3 +126,24 @@ GET  /health
 ## Status
 
 MVP demonstrativo implementado com simulador, broker local, consumidor, PostgreSQL, API de consulta, alertas e painel. Hardware, autenticação MQTT, migrations versionadas, testes de integração e retenção configurável continuam pendentes.
+
+## Próximos passos detalhados
+
+### Curto prazo
+1. Configurar autenticação por dispositivo no Mosquitto, ACL por tópico e TLS.
+2. Executar migrations versionadas em vez de confiar em criação dinâmica das tabelas.
+3. Tornar sensores e limites configuráveis por equipamento, com unidade e faixa validadas.
+4. Adicionar testes de integração do simulador, broker, consumidor e banco.
+5. Registrar contadores de mensagens válidas, inválidas, duplicadas e fora de ordem.
+
+### Médio prazo
+1. Substituir a demo Python em bancada por ESP32/C++ com PlatformIO, preservando o contrato JSON.
+2. Implementar reconexão, buffer local no dispositivo e controle explícito de qualidade de serviço MQTT.
+3. Avaliar TimescaleDB para agregações temporais e retenção por faixa de idade.
+4. Adicionar agregação por janela, dashboards por ativo e exportação controlada.
+5. Integrar Prometheus/Grafana para broker, consumidor e API, sem expor métricas sensíveis publicamente.
+
+### Segurança industrial
+- Nunca implementar comandos de máquina neste MVP sem segregação, autorização e intertravamentos certificados.
+- Validar contra procedimentos internos antes de conectar qualquer equipamento real.
+- Definir retenção, recuperação de incidentes e testes de disponibilidade por ambiente.
